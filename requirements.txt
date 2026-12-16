@@ -1,6 +1,4 @@
-pandas
 numpy
-scikit-learn
 mlflow
 fastapi
 uvicorn
@@ -9,3 +7,8 @@ python-dotenv
 joblib
 great-expectations
 pytest
+lightgbm
+scikit-learn
+pandas
+xgboost
+mlflow
