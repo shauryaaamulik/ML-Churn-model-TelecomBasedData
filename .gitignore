@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+.venv*/
+venv/
+
+# IDE
+.idea/
+
+# Secrets
+.env
+.env.*
+
+# MLflow
+mlruns/
+
+# Data and model artifacts
+data/*
+artifacts/*
