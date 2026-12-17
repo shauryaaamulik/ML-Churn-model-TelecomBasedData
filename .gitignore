@@ -20,3 +20,18 @@ mlruns/
 # Data and model artifacts
 data/*
 artifacts/*mlflow.db
+
+# macOS
+.DS_Store
+
+# MLflow
+mlflow.db
+mlruns/
+
+# Generated model artifacts
+artifacts/
+
+# Python environments
+venv/
+.venv/
+.venv311/
