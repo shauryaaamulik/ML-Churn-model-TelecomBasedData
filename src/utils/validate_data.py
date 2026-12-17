@@ -1,5 +1,6 @@
 import great_expectations as ge
 from typing import Tuple, List
+import pandas as pd
 
 
 def validate_telco_data(df) -> Tuple[bool, List[str]]:
