@@ -122,6 +122,12 @@ def main(args):
         print("📊 Splitting data...")
         X = df_enc.drop(columns=[target])  # Feature matrix
         y = df_enc[target]                 # Target vector
+
+        # Encode target labels for XGBoost
+        y = y.map({"No": 0, "Yes": 1})
+
+        if y.isna().any():
+            raise ValueError("Unexpected values found in target column Churn")
         
         # Stratified split to maintain class distribution in both sets
         X_train, X_test, y_train, y_test = train_test_split(
