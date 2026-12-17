@@ -19,4 +19,4 @@ mlruns/
 
 # Data and model artifacts
 data/*
-artifacts/*
+artifacts/*mlflow.db
