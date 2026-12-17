@@ -209,8 +209,12 @@ def main(args):
         print("💾 Saving model to MLflow...")
         # ESSENTIAL: Log model in MLflow's standard format for serving
         mlflow.sklearn.log_model(
-            model, 
-            artifact_path="model"  # This creates a 'model/' folder in MLflow run artifacts
+            sk_model=model,
+            artifact_path="model",
+            skops_trusted_types=[
+                "xgboost.core.Booster",
+                "xgboost.sklearn.XGBClassifier"
+            ]
         )
         print("✅ Model saved to MLflow for serving pipeline")
 
