@@ -13,7 +13,16 @@ def validate_telco_data(df) -> Tuple[bool, List[str]]:
     
     """
     print("🔍 Starting data validation with Great Expectations...")
-    
+
+    # Convert TotalCharges to numeric.
+    # Blank values in the original dataset are treated as 0.
+    df["TotalCharges"] = pd.to_numeric(
+        df["TotalCharges"].astype(str).str.strip(),
+        errors="coerce"
+    ).fillna(0)
+
+
+
     # Convert pandas DataFrame to Great Expectations Dataset
     ge_df = ge.dataset.PandasDataset(df)
     
