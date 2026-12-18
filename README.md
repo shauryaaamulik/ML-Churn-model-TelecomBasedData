@@ -1,63 +1,307 @@
-## Telco Churn – End-to-End ML Project
-### Purpose
+# Telco Customer Churn Prediction
 
-Build and ship a full machine-learning solution for predicting customer churn in a telecom setting—from data prep and modeling to an API + web UI deployed on AWS.
+An end-to-end Machine Learning application that predicts customer churn using XGBoost. The project covers data processing, feature engineering, model training, experiment tracking, API development, containerization and cloud deployment.
 
-### Problem solved & benefits
+**Live Application:** [Azure Container Apps](https://telecom-churn-predictor.orangefield-4ebca544.eastasia.azurecontainerapps.io/ui)
 
-- Faster decisions: Predicts which customers are likely to churn so teams can act before they leave.
-- Operationalized ML: Model is accessible via a REST API and a simple UI; anyone can test it without notebooks.
-- Repeatable delivery: CI/CD + containers mean every change can be rebuilt, tested, and redeployed in a consistent way.
-- Traceable experiments: MLflow tracks runs, metrics, and artifacts for reproducibility and auditing.
+**Repository:** [ML-Churn-model-TelecomBasedData](https://github.com/shauryaaamulik/ML-Churn-model-TelecomBasedData)
 
-### What I built
+---
 
-- Data & Modeling: Feature engineering + XGBoost classifier; experiments logged to MLflow.
-- Model tracking: Runs, metrics, and the serialized model logged under a named MLflow experiment.
-- Inference service: FastAPI app exposing /predict (POST) and a root health check /.
-- Web UI: Gradio interface mounted at /ui for quick, shareable manual testing.
-- Containerization: Docker image with uvicorn entrypoint (src.app.main:app) listening on port 8000.
-- CI/CD: GitHub Actions builds the image and pushes to Docker Hub; optionally triggers an ECS service update.
-- Orchestration: AWS ECS Fargate runs the container (serverless).
-- Networking: Application Load Balancer (ALB) on HTTP:80 forwarding to a Target Group (IP targets on HTTP:8000).
-- Security: Security groups scoped to allow ALB inbound 80 from the internet, and task inbound 8000 from the ALB SG.
-- Observability: CloudWatch Logs for container stdout/stderr and ECS service events.
+## Overview
 
-### Deployment flow (high-level)
+Customer churn is a major challenge for telecommunications companies. Identifying customers who are likely to discontinue their subscriptions helps businesses take proactive retention measures.
 
-- Push to main → GitHub Actions builds the Docker image and pushes it to Docker Hub.
-- ECS service is updated (manually or via the workflow) to force a new deployment.
-- ALB health checks hit / on port 8000; once healthy, traffic is routed to the new task.
-- Users call POST /predict or open the Gradio UI at /ui via the ALB DNS.
+This project uses historical telecom customer data to train an XGBoost classification model and exposes predictions through a REST API and an interactive web interface.
 
-### Roadblocks & how we solved them
+### Key Features
 
-Unhealthy targets behind ALB
+- **Machine Learning:** XGBoost-based customer churn classification.
+- **Experiment Tracking:** MLflow for tracking experiments, metrics and model artifacts.
+- **Feature Engineering:** Data preprocessing and transformation pipeline.
+- **REST API:** FastAPI endpoints for health checks and predictions.
+- **Interactive Interface:** Gradio web application for submitting customer information.
+- **Containerization:** Docker-based application packaging.
+- **CI/CD:** GitHub Actions builds and pushes Docker images to Docker Hub.
+- **Cloud Deployment:** Application deployed using Azure Container Apps.
 
-- Cause: App didn’t respond at the health-check path; listener/target port mismatches.
-- Fixes: Added GET / health endpoint; confirmed ALB listener on 80 forwards to TG on 8000; TG health check path set to /.
+---
 
-Module import error in container (ModuleNotFoundError: serving)
+## Architecture
 
-- Cause: Python path in the image didn’t include src/.
-- Fixes: Set PYTHONPATH=/app/src in the Dockerfile; corrected uvicorn app path to src.app.main:app.
+```text
+             Customer Data
+                   |
+                   v
+          Data Preprocessing
+                   |
+                   v
+           Feature Engineering
+                   |
+                   v
+             XGBoost Model
+                   |
+                   v
+            MLflow Tracking
+                   |
+                   v
+          Model Serialization
+                   |
+                   v
+          FastAPI Application
+              /       \
+             /         \
+            v           v
+       REST API      Gradio UI
+       /predict        /ui
+            \           /
+             \         /
+              v       v
+             Docker Image
+                   |
+                   v
+               Docker Hub
+                   |
+                   v
+          Azure Container Apps
+```
 
-ALB DNS timing out
+---
 
-- Cause: Security group rules not aligned with traffic flow.
-- Fixes: ALB SG allows inbound 80 from 0.0.0.0/0; task SG allows inbound 8000 from the ALB SG; outbound open.
+## Technology Stack
 
-ECS redeploy not picking up the new image
+| Category | Technologies |
+|---|---|
+| Language | Python |
+| Machine Learning | XGBoost, Scikit-learn |
+| Data Processing | Pandas, NumPy |
+| Experiment Tracking | MLflow |
+| API | FastAPI, Pydantic |
+| Web Interface | Gradio |
+| Model Serving | Uvicorn |
+| Containerization | Docker |
+| CI/CD | GitHub Actions |
+| Container Registry | Docker Hub |
+| Cloud Platform | Microsoft Azure |
 
-- Cause: Service still running previous task definition.
-- Fixes: Force new deployment (CLI or console) after pushing the new image; optional step added to CI.
+---
 
-Gradio UI error (“No runs found in experiment”)
+## Application Endpoints
 
-- Cause: Inference/UI expected an MLflow-logged model but couldn’t resolve a run.
-- Fixes: Standardized MLflow experiment name and model logging in training; inference loads the logged model consistently (and a local path for dev).
+The deployed application exposes the following endpoints:
 
-Local testing vs. prod paths
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | Application health check |
+| `/predict` | POST | Customer churn prediction |
+| `/ui` | GET | Interactive Gradio interface |
+| `/docs` | GET | Interactive Swagger API documentation |
 
-- Cause: MLflow artifact URIs differ locally vs. in container.
-- Fixes: For local dev, load via direct ./mlruns/.../artifacts/model; in prod, container loads the packaged model path used at build time.
+### Live URLs
+
+- **Web Interface:** https://telecom-churn-predictor.orangefield-4ebca544.eastasia.azurecontainerapps.io/ui
+- **Health Check:** https://telecom-churn-predictor.orangefield-4ebca544.eastasia.azurecontainerapps.io/
+- **API Documentation:** https://telecom-churn-predictor.orangefield-4ebca544.eastasia.azurecontainerapps.io/docs
+
+### Prediction API
+
+The `/predict` endpoint accepts customer information through a JSON POST request.
+
+Example request:
+
+```json
+{
+  "gender": "Female",
+  "Partner": "No",
+  "Dependents": "No",
+  "PhoneService": "Yes",
+  "MultipleLines": "No",
+  "InternetService": "Fiber optic",
+  "OnlineSecurity": "No",
+  "OnlineBackup": "No",
+  "DeviceProtection": "No",
+  "TechSupport": "No",
+  "StreamingTV": "Yes",
+  "StreamingMovies": "Yes",
+  "Contract": "Month-to-month",
+  "PaperlessBilling": "Yes",
+  "PaymentMethod": "Electronic check",
+  "tenure": 1,
+  "MonthlyCharges": 85.0,
+  "TotalCharges": 85.0
+}
+```
+
+Example response:
+
+```json
+{
+  "prediction": "Likely to churn"
+}
+```
+
+The actual prediction depends on the trained model.
+
+---
+
+## Project Structure
+
+```text
+ML-Churn-model-TelecomBasedData/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── notebooks/
+│
+├── scripts/
+│   ├── prepare_processed_data.py
+│   ├── run_pipeline.py
+│   └── test_fastapi.py
+│
+├── src/
+│   ├── app/
+│   │   ├── main.py
+│   │   └── app.py
+│   │
+│   ├── data/
+│   ├── features/
+│   ├── models/
+│   ├── serving/
+│   │   ├── inference.py
+│   │   └── model/
+│   └── utils/
+│
+├── requirements.txt
+├── dockerfile
+└── README.md
+```
+
+---
+
+## Running Locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/shauryaaamulik/ML-Churn-model-TelecomBasedData.git
+
+cd ML-Churn-model-TelecomBasedData
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Start the application
+
+```bash
+uvicorn src.app.main:app --host 0.0.0.0 --port 8000
+```
+
+### 5. Open the application
+
+- Web Interface: http://localhost:8000/ui
+- API Documentation: http://localhost:8000/docs
+- Health Check: http://localhost:8000/
+
+---
+
+## Docker Deployment
+
+Build the Docker image:
+
+```bash
+docker build -f dockerfile -t telco-fastapi .
+```
+
+Run the container:
+
+```bash
+docker run -p 8000:8000 telco-fastapi
+```
+
+The application will be available at:
+
+```text
+http://localhost:8000
+```
+
+The Azure deployment uses a Linux AMD64-compatible image.
+
+---
+
+## CI/CD Pipeline
+
+GitHub Actions automates Docker image creation and publishing.
+
+The current workflow:
+
+1. Triggers when code is pushed to the `main` branch.
+2. Checks out the repository.
+3. Configures Docker Buildx.
+4. Authenticates with Docker Hub using GitHub Secrets.
+5. Builds and pushes the Docker image.
+
+**Docker Hub Image:** `shauryaaamulik/telco-fastapi:latest`
+
+Azure Container Apps deployment is currently managed separately from this image-build workflow.
+
+---
+
+## Cloud Deployment
+
+The application is deployed using **Microsoft Azure Container Apps**.
+
+Deployment configuration:
+
+| Setting | Value |
+|---|---|
+| Cloud Platform | Microsoft Azure |
+| Service | Azure Container Apps |
+| Resource Group | `rg-telecom-churn` |
+| Region | East Asia |
+| Container Registry | Docker Hub |
+| Container Image | `shauryaaamulik/telco-fastapi:azure-amd64` |
+| CPU | 0.5 vCPU |
+| Memory | 1 GiB |
+| Ingress | External |
+| Target Port | 8000 |
+| Minimum Replicas | 0 |
+| Maximum Replicas | 1 |
+
+The application runs inside a Docker container and exposes the FastAPI and Gradio interfaces through Azure Container Apps ingress.
+
+---
+
+## Future Improvements
+
+- Automated Azure deployment through GitHub Actions.
+- Prediction probability and confidence visualization.
+- Model performance monitoring.
+- Data drift detection.
+- Improved API validation and error handling.
+- Automated model retraining.
+- Unit and integration test coverage.
+
+---
+
+## Author
+
+**Shaurya Mulik**
+
+GitHub: [@shauryaaamulik](https://github.com/shauryaaamulik)
+
+---
+
+*An end-to-end machine learning project demonstrating the complete workflow from model development to cloud-based deployment.*
